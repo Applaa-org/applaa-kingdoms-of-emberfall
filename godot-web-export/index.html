@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Kingdoms of Emberfall</title>
+    <meta charset="UTF-8">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d1b1b 50%, #1a1a2e 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #cccccc;
+            overflow: hidden;
+        }
+        #gameContainer {
+            text-align: center;
+            padding: 20px;
+            position: relative;
+        }
+        #gameCanvas {
+            border: 3px solid #ff8800;
+            border-radius: 12px;
+            background: linear-gradient(180deg, #0a0a0a 0%, #1a1a1a 100%);
+            box-shadow: 0 8px 32px rgba(255, 136, 0, 0.4);
+            display: block;
+            margin: 20px auto;
+        }
+        h1 {
+            color: #ff8800;
+            margin-bottom: 10px;
+            font-size: 32px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+            background: linear-gradient(45deg, #ff8800, #ffaa00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .info {
+            color: #999999;
+            font-size: 14px;
+            margin-bottom: 20px;
+            max-width: 600px;
+            line-height: 1.4;
+        }
+        .controls {
+            margin-top: 15px;
+            color: #cccccc;
+            font-size: 13px;
+            background: rgba(0,0,0,0.5);
+            padding: 10px;
+            border-radius: 8px;
+            display: inline-block;
+        }
+        .ui-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+        }
+        .ui-element {
+            position: absolute;
+            pointer-events: auto;
+        }
+        .health-bar {
+            top: 20px;
+            left: 20px;
+            width: 200px;
+            height: 20px;
+            background: rgba(0,0,0,0.7);
+            border: 2px solid #ff4444;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .health-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff4444, #ff6666);
+            transition: width 0.3s ease;
+        }
+        .mana-bar {
+            top: 50px;
+            left: 20px;
+            width: 200px;
+            height: 20px;
+            background: rgba(0,0,0,0.7);
+            border: 2px solid #4444ff;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .mana-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4444ff, #6666ff);
+            transition: width 0.3s ease;
+        }
+        .exp-bar {
+            top: 80px;
+            left: 20px;
+            width: 200px;
+            height: 20px;
+            background: rgba(0,0,0,0.7);
+            border: 2px solid #ffaa00;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .exp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ffaa00, #ffcc00);
+            transition: width 0.3s ease;
+        }
+        .level-display {
+            top: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.7);
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: 2px solid #ff8800;
+            font-size: 18px;
+            font-weight: bold;
+            color: #ff8800;
+        }
+        .score-display {
+            top: 60px;
+            right: 20px;
+            background: rgba(0,0,0,0.7);
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: 2px solid #4ade80;
+            font-size: 18px;
+            font-weight: bold;
+            color: #4ade80;
+        }
+        .abilities-bar {
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            background: rgba(0,0,0,0.7);
+            padding: 10px;
+            border-radius: 8px;
+            border: 2px solid #ff8800;
+        }
+        .ability-button {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #333, #555);
+            border: 2px solid #666;
+            border-radius: 8px;
+            color: white;
+            font-size: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        .ability-button:hover {
+            background: linear-gradient(135deg, #ff8800, #ffaa00);
+            border-color: #ffcc00;
+            transform: scale(1.1);
+        }
+        .start-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d1b1b 50%, #1a1a2e 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .start-title {
+            font-size: 48px;
+            color: #ff8800;
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.8);
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        .start-button {
+            padding: 15px 40px;
+            font-size: 24px;
+            background: linear-gradient(135deg, #ff8800, #ffaa00);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+        .start-button:hover {
+            background: linear-gradient(135deg, #ffaa00, #ffcc00);
+            transform: scale(1.1);
+        }
+        .victory-screen, .defeat-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .victory-screen {
+            background: linear-gradient(135deg, #0a2a0a 0%, #1a3a1a 100%);
+        }
+        .defeat-screen {
+            background: linear-gradient(135deg, #2a0a0a 0%, #3a1a1a 100%);
+        }
+        .result-title {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+        .victory-title {
+            color: #4ade80;
+        }
+        .defeat-title {
+            color: #ff4444;
+        }
+        .result-button {
+            padding: 10px 30px;
+            font-size: 18px;
+            background: linear-gradient(135deg, #ff8800, #ffaa00);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s ease;
+        }
+        .result-button:hover {
+            transform: scale(1.1);
+        }
+        .notification {
+            position: absolute;
+            top: 150px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.8);
+            padding: 15px 30px;
+            border-radius: 8px;
+            border: 2px solid #ff8800;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            z-index: 100;
+            animation: slideDown 0.5s ease;
+        }
+        @keyframes slideDown {
+            from {
+                transform: translateX(-50%) translateY(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(-50%) translateY(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <h1>🎮 Kingdoms of Emberfall</h1>
+        <div class="info">A cinematic, AAA-inspired mobile RPG featuring political intrigue, mythic prophecies, and evolving world states through player choices</div>
+        <canvas id="gameCanvas" width="800" height="600"></canvas>
+        
+        <!-- UI Overlay -->
+        <div class="ui-overlay">
+            <div class="ui-element health-bar">
+                <div class="health-fill" id="healthFill" style="width: 100%"></div>
+            </div>
+            <div class="ui-element mana-bar">
+                <div class="mana-fill" id="manaFill" style="width: 100%"></div>
+            </div>
+            <div class="ui-element exp-bar">
+                <div class="exp-fill" id="expFill" style="width: 0%"></div>
+            </div>
+            <div class="ui-element level-display" id="levelDisplay">Lv. 1</div>
+            <div class="ui-element score-display" id="scoreDisplay">Score: 0</div>
+            <div class="ui-element abilities-bar">
+                <div class="ability-button" id="attackBtn">Attack<br>(Q)</div>
+                <div class="ability-button" id="specialBtn">Special<br>(E)</div>
+                <div class="ability-button" id="dashBtn">Dash<br>(R)</div>
+                <div class="ability-button" id="healBtn">Heal<br>(F)</div>
+            </div>
+        </div>
+        
+        <!-- Start Screen -->
+        <div class="start-screen" id="startScreen">
+            <div class="start-title">Kingdoms of Emberfall</div>
+            <div style="color: #999; margin-bottom: 20px; text-align: center;">
+                Use WASD or Arrow Keys to move<br>
+                Press SPACE to jump<br>
+                Press Q to attack<br>
+                Press E for special abilities<br>
+                Press R for dash<br>
+                Press F for heal
+            </div>
+            <button class="start-button" onclick="startGame()">Start Game</button>
+        </div>
+        
+        <!-- Victory Screen -->
+        <div class="victory-screen" id="victoryScreen">
+            <div class="result-title victory-title">VICTORY!</div>
+            <div style="color: white; font-size: 24px; margin-bottom: 20px;" id="finalScore">Final Score: 0</div>
+            <button class="result-button" onclick="restartGame()">Restart Level</button>
+            <button class="result-button" onclick="mainMenu()">Main Menu</button>
+        </div>
+        
+        <!-- Defeat Screen -->
+        <div class="defeat-screen" id="defeatScreen">
+            <div class="result-title defeat-title">DEFEAT</div>
+            <div style="color: white; font-size: 24px; margin-bottom: 20px;" id="defeatScore">Final Score: 0</div>
+            <button class="result-button" onclick="restartGame()">Restart Level</button>
+            <button class="result-button" onclick="mainMenu()">Main Menu</button>
+        </div>
+        
+        <div class="controls">
+            Use ARROW KEYS or WASD to move • SPACE to jump • Q to attack • E for special abilities
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // UI Elements
+        const healthFill = document.getElementById('healthFill');
+        const manaFill = document.getElementById('manaFill');
+        const expFill = document.getElementById('expFill');
+        const levelDisplay = document.getElementById('levelDisplay');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const startScreen = document.getElementById('startScreen');
+        const victoryScreen = document.getElementById('victoryScreen');
+        const defeatScreen = document.getElementById('defeatScreen');
+        
+        // Game state
+        let gameStarted = false;
+        let score = 0;
+        let currentChapter = 1;
+        let currentScene = 1;
+        const canvasWidth = 800;
+        const canvasHeight = 600;
+        
+        // Player state (matching Player.gd)
+        let player = {
+            x: 100,
+            y: 400,
+            width: 40,
+            height: 60,
+            velocityX: 0,
+            velocityY: 0,
+            speed: 200,
+            jumpPower: -400,
+            onGround: false,
+            health: 150,
+            maxHealth: 150,
+            mana: 100,
+            maxMana: 100,
+            level: 1,
+            experience: 0,
+            experienceToNext: 100,
+            attackDamage: 25,
+            specialDamage: 50,
+            color: '#4a9eff',
+            abilities: ['basic_attack', 'ember_strike', 'shadow_dash', 'ember_blessing'],
+            unlockedAbilities: ['basic_attack'],
+            facingRight: true,
+            isAttacking: false,
+            attackCooldown: 0,
+            specialCooldown: 0,
+            dashCooldown: 0,
+            healCooldown: 0
+        };
+        
+        // Platforms
+        let platforms = [
+            {x: 300, y: 200, width: 150, height: 30, color: '#3c3c3c'},
+            {x: 500, y: 150, width: 150, height: 30, color: '#3c3c3c'},
+            {x: 0, y: 550, width: 800, height: 50, color: '#2d2d30'}
+        ];
+        
+        // Enemies (matching Enemy.gd behaviors)
+        let enemies = [
+            {
+                x: 200, y: 450, width: 30, height: 50,
+                speed: 100, health: 60, maxHealth: 60, damage: 15,
+                behavior: 'patrol', color: '#ff8800', direction: 1,
+                patrolStart: 200, patrolDistance: 100, detectionRange: 200,
+                targetPlayer: null, state: 'patrol', canAttack: true
+            },
+            {
+                x: 350, y: 400, width: 30, height: 50,
+                speed: 150, health: 200, maxHealth: 200, damage: 30,
+                behavior: 'chase', color: '#ff0000', direction: -1,
+                patrolStart: 350, patrolDistance: 100, detectionRange: 250,
+                targetPlayer: null, state: 'patrol', canAttack: true
+            },
+            {
+                x: 500, y: 350, width: 30, height: 50,
+                speed: 80, health: 120, maxHealth: 120, damage: 25,
+                behavior: 'shoot', color: '#00ffff', direction: 1,
+                patrolStart: 500, patrolDistance: 100, detectionRange: 300,
+                targetPlayer: null, state: 'patrol', canAttack: true
+            }
+        ];
+        
+        // Projectiles
+        let projectiles = [];
+        
+        // Input handling
+        let keys = {};
+        let gameWon = false;
+        let gameOver = false;
+        const gravity = 980;
+        const friction = 0.8;
+        
+        // Event listeners
+        document.addEventListener('keydown', (e) => {
+            keys[e.key.toLowerCase()] = true;
+            if (e.key === ' ') e.preventDefault();
+        });
+        
+        document.addEventListener('keyup', (e) => {
+            keys[e.key.toLowerCase()] = false;
+        });
+        
+        // Ability buttons
+        document.getElementById('attackBtn').addEventListener('click', () => performAttack());
+        document.getElementById('specialBtn').addEventListener('click', () => performSpecialAbility());
+        document.getElementById('dashBtn').addEventListener('click', () => performDash());
+        document.getElementById('healBtn').addEventListener('click', () => performHeal());
+        
+        function startGame() {
+            gameStarted = true;
+            startScreen.style.display = 'none';
+            resetGame();
+        }
+        
+        function resetGame() {
+            player.health = player.maxHealth;
+            player.mana = player.maxMana;
+            player.x = 100;
+            player.y = 400;
+            player.velocityX = 0;
+            player.velocityY = 0;
+            score = 0;
+            gameWon = false;
+            gameOver = false;
+            
+            // Reset enemies
+            enemies.forEach((enemy, index) => {
+                enemy.health = enemy.maxHealth;
+                enemy.state = 'patrol';
+                enemy.targetPlayer = null;
+            });
+            
+            updateUI();
+        }
+        
+        function restartGame() {
+            victoryScreen.style.display = 'none';
+            defeatScreen.style.display = 'none';
+            resetGame();
+        }
+        
+        function mainMenu() {
+            victoryScreen.style.display = 'none';
+            defeatScreen.style.display = 'none';
+            startScreen.style.display = 'flex';
+            gameStarted = false;
+        }
+        
+        function checkCollision(rect1, rect2) {
+            return rect1.x < rect2.x + rect2.width &&
+                   rect1.x + rect1.width > rect2.x &&
+                   rect1.y < rect2.y + rect2.height &&
+                   rect1.y + rect1.height > rect2.y;
+        }
+        
+        function update(delta) {
+            if (!gameStarted || gameWon || gameOver) return;
+            
+            // Update cooldowns
+            if (player.attackCooldown > 0) player.attackCooldown -= delta;
+            if (player.specialCooldown > 0) player.specialCooldown -= delta;
+            if (player.dashCooldown > 0) player.dashCooldown -= delta;
+            if (player.healCooldown > 0) player.healCooldown -= delta;
+            
+            // Regenerate mana
+            if (player.mana < player.maxMana) {
+                player.mana = Math.min(player.maxMana, player.mana + 20 * delta);
+            }
+            
+            // Player movement
+            if (keys['arrowleft'] || keys['a']) {
+                player.velocityX = -player.speed;
+                player.facingRight = false;
+            } else if (keys['arrowright'] || keys['d']) {
+                player.velocityX = player.speed;
+                player.facingRight = true;
+            } else {
+                player.velocityX *= friction;
+            }
+            
+            // Jump
+            if ((keys[' '] || keys['arrowup'] || keys['w']) && player.onGround) {
+                player.velocityY = player.jumpPower;
+                player.onGround = false;
+            }
+            
+            // Abilities
+            if (keys['q']) performAttack();
+            if (keys['e']) performSpecialAbility();
+            if (keys['r']) performDash();
+            if (keys['f']) performHeal();
+            
+            // Apply gravity
+            if (!player.onGround) {
+                player.velocityY += gravity * delta;
+            }
+            
+            // Update position
+            player.x += player.velocityX * delta;
+            player.y += player.velocityY * delta;
+            
+            // Check platform collisions
+            player.onGround = false;
+            for (const platform of platforms) {
+                if (checkCollision(player, platform)) {
+                    if (player.velocityY > 0 && player.y < platform.y) {
+                        player.y = platform.y - player.height;
+                        player.velocityY = 0;
+                        player.onGround = true;
+                    }
+                }
+            }
+            
+            // Keep player in bounds
+            player.x = Math.max(0, Math.min(canvasWidth - player.width, player.x));
+            if (player.y > canvasHeight) {
+                takeDamage(50);
+                player.y = 400;
+                player.x = 100;
+                player.velocityY = 0;
+            }
+            
+            // Update enemies
+            enemies.forEach(enemy => {
+                if (enemy.health <= 0) return;
+                
+                // Check player detection
+                const distToPlayer = Math.sqrt(
+                    Math.pow(player.x - enemy.x, 2) + 
+                    Math.pow(player.y - enemy.y, 2)
+                );
+                
+                if (distToPlayer < enemy.detectionRange) {
+                    enemy.targetPlayer = player;
+                    if (enemy.behavior === 'chase') {
+                        enemy.state = 'chase';
+                    } else if (enemy.behavior === 'shoot') {
+                        enemy.state = 'shoot';
+                    }
+                } else {
+                    enemy.targetPlayer = null;
+                    enemy.state = 'patrol';
+                }
+                
+                // Enemy behavior
+                switch(enemy.state) {
+                    case 'patrol':
+                        enemy.x += enemy.speed * enemy.direction * delta;
+                        if (Math.abs(enemy.x - enemy.patrolStart) > enemy.patrolDistance) {
+                            enemy.direction *= -1;
+                        }
+                        break;
+                        
+                    case 'chase':
+                        if (enemy.targetPlayer) {
+                            const dx = enemy.targetPlayer.x - enemy.x;
+                            const dy = enemy.targetPlayer.y - enemy.y;
+                            const dist = Math.sqrt(dx * dx + dy * dy);
+                            if (dist > 0) {
+                                enemy.x += (dx / dist) * enemy.speed * delta;
+                                enemy.y += (dy / dist) * enemy.speed * delta;
+                            }
+                            
+                            // Attack if close
+                            if (dist < 50 && enemy.canAttack) {
+                                takeDamage(enemy.damage);
+                                enemy.canAttack = false;
+                                setTimeout(() => enemy.canAttack = true, 1500);
+                            }
+                        }
+                        break;
+                        
+                    case 'shoot':
+                        if (enemy.targetPlayer && enemy.canAttack) {
+                            shootProjectile(enemy, enemy.targetPlayer);
+                            enemy.canAttack = false;
+                            setTimeout(() => enemy.canAttack = true, 2000);
+                        }
+                        break;
+                }
+                
+                // Check collision with player
+                if (checkCollision(player, enemy)) {
+                    takeDamage(enemy.damage);
+                }
+            });
+            
+            // Update projectiles
+            projectiles = projectiles.filter(proj => {
+                proj.x += proj.velocityX * delta;
+                proj.y += proj.velocityY * delta;
+                
+                // Check collision with player
+                if (checkCollision(player, proj)) {
+                    takeDamage(proj.damage);
+                    return false;
+                }
+                
+                // Remove if out of bounds
+                return proj.x > 0 && proj.x < canvasWidth && 
+                       proj.y > 0 && proj.y < canvasHeight;
+            });
+            
+            // Check win condition
+            const aliveEnemies = enemies.filter(e => e.health > 0).length;
+            if (aliveEnemies === 0) {
+                gameWon = true;
+                score += 500;
+                showVictoryScreen();
+            }
+            
+            updateUI();
+        }
+        
+        function performAttack() {
+            if (player.attackCooldown > 0 || player.isAttacking) return;
+            
+            player.isAttacking = true;
+            player.attackCooldown = 0.5;
+            
+            // Check for enemy hits
+            const attackRange = 60;
+            enemies.forEach(enemy => {
+                if (enemy.health <= 0) return;
+                
+                const dist = Math.sqrt(
+                    Math.pow(enemy.x - player.x, 2) + 
+                    Math.pow(enemy.y - player.y, 2)
+                );
+                
+                if (dist < attackRange) {
+                    enemy.health -= player.attackDamage;
+                    score += 25;
+                    gainExperience(10);
+                    
+                    if (enemy.health <= 0) {
+                        score += 100;
+                        gainExperience(50);
+                    }
+                }
+            });
+            
+            setTimeout(() => player.isAttacking = false, 300);
+        }
+        
+        function performSpecialAbility() {
+            if (player.specialCooldown > 0 || player.mana < 30) return;
+            
+            player.specialCooldown = 2;
+            player.mana -= 30;
+            
+            // Ember strike - area damage
+            const specialRange = 100;
+            enemies.forEach(enemy => {
+                if (enemy.health <= 0) return;
+                
+                const dist = Math.sqrt(
+                    Math.pow(enemy.x - player.x, 2) + 
+                    Math.pow(enemy.y - player.y, 2)
+                );
+                
+                if (dist < specialRange) {
+                    enemy.health -= player.specialDamage;
+                    score += 50;
+                    gainExperience(25);
+                    
+                    if (enemy.health <= 0) {
+                        score += 150;
+                        gainExperience(75);
+                    }
+                }
+            });
+            
+            showNotification("Ember Strike!");
+        }
+        
+        function performDash() {
+            if (player.dashCooldown > 0 || player.mana < 20) return;
+            
+            player.dashCooldown = 3;
+            player.mana -= 20;
+            
+            const dashDistance = 150;
+            const dashDirection = player.facingRight ? 1 : -1;
+            player.x += dashDistance * dashDirection;
+            
+            // Keep in bounds
+            player.x = Math.max(0, Math.min(canvasWidth - player.width, player.x));
+            
+            showNotification("Shadow Dash!");
+        }
+        
+        function performHeal() {
+            if (player.healCooldown > 0 || player.mana < 40) return;
+            
+            player.healCooldown = 5;
+            player.mana -= 40;
+            
+            const healAmount = 40;
+            player.health = Math.min(player.maxHealth, player.health + healAmount);
+            
+            showNotification("Ember Blessing! +" + healAmount + " HP");
+        }
+        
+        function shootProjectile(enemy, target) {
+            const dx = target.x - enemy.x;
+            const dy = target.y - enemy.y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            
+            projectiles.push({
+                x: enemy.x,
+                y: enemy.y,
+                width: 10,
+                height: 10,
+                velocityX: (dx / dist) * 300,
+                velocityY: (dy / dist) * 300,
+                damage: enemy.damage,
+                color: '#00ffff'
+            });
+        }
+        
+        function takeDamage(damage) {
+            player.health -= damage;
+            if (player.health <= 0) {
+                player.health = 0;
+                gameOver = true;
+                showDefeatScreen();
+            }
+        }
+        
+        function gainExperience(amount) {
+            player.experience += amount;
+            while (player.experience >= player.experienceToNext) {
+                player.experience -= player.experienceToNext;
+                levelUp();
+            }
+        }
+        
+        function levelUp() {
+            player.level++;
+            player.experienceToNext = player.level * 100;
+            player.maxHealth += 20;
+            player.health = player.maxHealth;
+            player.attackDamage += 5;
+            player.specialDamage += 10;
+            
+            // Unlock abilities
+            if (player.level === 3 && !player.unlockedAbilities.includes('ember_strike')) {
+                player.unlockedAbilities.push('ember_strike');
+                showNotification("New ability unlocked: Ember Strike!");
+            }
+            if (player.level === 5 && !player.unlockedAbilities.includes('shadow_dash')) {
+                player.unlockedAbilities.push('shadow_dash');
+                showNotification("New ability unlocked: Shadow Dash!");
+            }
+            
+            showNotification("Level Up! You are now level " + player.level);
+        }
+        
+        function updateUI() {
+            healthFill.style.width = (player.health / player.maxHealth * 100) + '%';
+            manaFill.style.width = (player.mana / player.maxMana * 100) + '%';
+            expFill.style.width = (player.experience / player.experienceToNext * 100) + '%';
+            levelDisplay.textContent = 'Lv. ' + player.level;
+            scoreDisplay.textContent = 'Score: ' + score;
+        }
+        
+        function showNotification(text) {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.textContent = text;
+            document.getElementById('gameContainer').appendChild(notification);
+            
+            setTimeout(() => notification.remove(), 2000);
+        }
+        
+        function showVictoryScreen() {
+            document.getElementById('finalScore').textContent = 'Final Score: ' + score;
+            victoryScreen.style.display = 'flex';
+        }
+        
+        function showDefeatScreen() {
+            document.getElementById('defeatScore').textContent = 'Final Score: ' + score;
+            defeatScreen.style.display = 'flex';
+        }
+        
+        function render() {
+            // Clear canvas
+            ctx.fillStyle = '#1a1a1a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw platforms
+            platforms.forEach(platform => {
+                ctx.fillStyle = platform.color;
+                ctx.fillRect(platform.x, platform.y, platform.width, platform.height);
+                ctx.strokeStyle = '#4a4a4a';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(platform.x, platform.y, platform.width, platform.height);
+            });
+            
+            // Draw enemies
+            enemies.forEach(enemy => {
+                if (enemy.health <= 0) return;
+                
+                ctx.fillStyle = enemy.color;
+                ctx.fillRect(enemy.x, enemy.y, enemy.width, enemy.height);
+                
+                // Enemy health bar
+                const healthPercent = enemy.health / enemy.maxHealth;
+                ctx.fillStyle = '#ff0000';
+                ctx.fillRect(enemy.x, enemy.y - 8, enemy.width, 4);
+                ctx.fillStyle = '#00ff00';
+                ctx.fillRect(enemy.x, enemy.y - 8, enemy.width * healthPercent, 4);
+            });
+            
+            // Draw projectiles
+            projectiles.forEach(proj => {
+                ctx.fillStyle = proj.color;
+                ctx.beginPath();
+                ctx.arc(proj.x + proj.width/2, proj.y + proj.height/2, proj.width/2, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            
+            // Draw player
+            ctx.fillStyle = player.color;
+            ctx.fillRect(player.x, player.y, player.width, player.height);
+            
+            // Player attack effect
+            if (player.isAttacking) {
+                ctx.fillStyle = 'rgba(255, 136, 0, 0.5)';
+                const attackX = player.facingRight ? player.x + player.width : player.x - 60;
+                ctx.fillRect(attackX, player.y, 60, player.height);
+            }
+            
+            // Player outline
+            ctx.strokeStyle = '#6bb6ff';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(player.x, player.y, player.width, player.height);
+        }
+        
+        let lastTime = performance.now();
+        function gameLoop(currentTime) {
+            const delta = (currentTime - lastTime) / 1000;
+            lastTime = currentTime;
+            
+            update(delta);
+            render();
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // Initialize
+        updateUI();
+        gameLoop(performance.now());
+        
+        console.log('🎮 Kingdoms of Emberfall loaded successfully! Type: RPG');
+    </script>
+</body>
+</html>

@@ -1,0 +1,215 @@
+[gd_scene load_steps=6 format=3 uid="uid://main_scene"]
+
+[ext_resource type="Script" path="res://scripts/GameManager.gd" id="1_game_manager"]
+[ext_resource type="PackedScene" uid="uid://player_scene" path="res://scenes/Player.tscn" id="2_player"]
+[ext_resource type="PackedScene" uid="uid://enemy_scene" path="res://scenes/Enemy.tscn" id="3_enemy"]
+[ext_resource type="Script" path="res://scripts/UIManager.gd" id="4_ui_manager"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1"]
+size = Vector2(800, 50)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2"]
+size = Vector2(150, 30)
+
+[node name="Main" type="Node2D"]
+script = ExtResource("1_game_manager")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector2(100, 400)
+
+[node name="Enemy1" parent="." instance=ExtResource("3_enemy")]
+position = Vector2(200, 450)
+
+[node name="Enemy2" parent="." instance=ExtResource("3_enemy")]
+position = Vector2(350, 400)
+
+[node name="Enemy3" parent="." instance=ExtResource("3_enemy")]
+position = Vector2(500, 350)
+
+[node name="Platforms" type="Node2D" parent="."]
+
+[node name="Ground" type="StaticBody2D" parent="Platforms"]
+position = Vector2(400, 575)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/Ground"]
+shape = SubResource("RectangleShape2D_1")
+
+[node name="Sprite2D" type="Sprite2D" parent="Platforms/Ground"]
+modulate = Color(0.18, 0.18, 0.19, 1)
+
+[node name="Platform1" type="StaticBody2D" parent="Platforms"]
+position = Vector2(375, 200)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/Platform1"]
+shape = SubResource("RectangleShape2D_2")
+
+[node name="Sprite2D" type="Sprite2D" parent="Platforms/Platform1"]
+modulate = Color(0.24, 0.24, 0.24, 1)
+
+[node name="Platform2" type="StaticBody2D" parent="Platforms"]
+position = Vector2(575, 150)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/Platform2"]
+shape = SubResource("RectangleShape2D_2")
+
+[node name="Sprite2D" type="Sprite2D" parent="Platforms/Platform2"]
+modulate = Color(0.24, 0.24, 0.24, 1)
+
+[node name="UIManager" type="CanvasLayer" parent="."]
+script = ExtResource("4_ui_manager")
+
+[node name="GameUI" type="Control" parent="UIManager"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="TopBar" type="Panel" parent="UIManager/GameUI"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 80.0
+
+[node name="HealthBar" type="ProgressBar" parent="UIManager/GameUI/TopBar"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -15.0
+offset_right = -100.0
+offset_bottom = 15.0
+max_value = 100.0
+value = 100.0
+
+[node name="ManaBar" type="ProgressBar" parent="UIManager/GameUI/TopBar"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -90.0
+offset_top = -15.0
+offset_right = 10.0
+offset_bottom = 15.0
+max_value = 100.0
+value = 100.0
+modulate = Color(0, 0.5, 1, 1)
+
+[node name="ExperienceBar" type="ProgressBar" parent="UIManager/GameUI/TopBar"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 20.0
+offset_top = -15.0
+offset_right = 120.0
+offset_bottom = 15.0
+max_value = 100.0
+value = 0.0
+modulate = Color(0.8, 0.4, 0, 1)
+
+[node name="LevelLabel" type="Label" parent="UIManager/GameUI/TopBar"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 130.0
+offset_top = -15.0
+offset_right = 200.0
+offset_bottom = 15.0
+text = "Lv. 1"
+horizontal_alignment = 1
+
+[node name="ScoreLabel" type="Label" parent="UIManager/GameUI/TopBar"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -150.0
+offset_top = -15.0
+offset_right = -10.0
+offset_bottom = 15.0
+text = "Score: 0"
+horizontal_alignment = 2
+
+[node name="BottomBar" type="Panel" parent="UIManager/GameUI"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -80.0
+
+[node name="AbilitiesContainer" type="HBoxContainer" parent="UIManager/GameUI/BottomBar"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -150.0
+offset_top = -25.0
+offset_right = 150.0
+offset_bottom = 25.0
+
+[node name="AttackButton" type="Button" parent="UIManager/GameUI/BottomBar/AbilitiesContainer"]
+layout_mode = 2
+text = "Attack (Q)"
+
+[node name="SpecialButton" type="Button" parent="UIManager/GameUI/BottomBar/AbilitiesContainer"]
+layout_mode = 2
+text = "Special (E)"
+
+[node name="DialogueBox" type="Panel" parent="UIManager"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -300.0
+offset_top = -150.0
+offset_right = 300.0
+offset_bottom = -50.0
+
+[node name="RichTextLabel" type="RichTextLabel" parent="UIManager/DialogueBox"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = -10.0
+bbcode_enabled = true
+text = "Dialogue text here..."
+
+[node name="QuestLog" type="Panel" parent="UIManager"]
+visible = false
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -300.0
+offset_right = 0.0
+
+[node name="Inventory" type="Panel" parent="UIManager"]
+visible = false
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -200.0

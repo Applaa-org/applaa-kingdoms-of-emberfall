@@ -1,0 +1,203 @@
+{
+  "game": {
+    "name": "Kingdoms of Emberfall",
+    "type": "2D",
+    "description": "A cinematic, AAA-inspired mobile RPG featuring political intrigue, mythic prophecies, and evolving world states through player choices",
+    "genre": "rpg",
+    "version": "1.0.0"
+  },
+  "settings": {
+    "window": {
+      "width": 1280,
+      "height": 720,
+      "resizable": true,
+      "fullscreen": false
+    },
+    "physics": {
+      "enabled": true
+    },
+    "rendering": {}
+  },
+  "player": {
+    "maxHealth": 150,
+    "speed": 200,
+    "jumpVelocity": -400,
+    "attackDamage": 25,
+    "specialAbilityDamage": 50,
+    "abilities": ["basic_attack", "ember_strike", "shadow_dash", "ember_blessing"],
+    "level": 1,
+    "experience": 0
+  },
+  "enemies": [
+    {
+      "name": "ember_wraith",
+      "type": "patrol",
+      "maxHealth": 60,
+      "speed": 100,
+      "damage": 15,
+      "patrolDistance": 100,
+      "detectionRange": 200
+    },
+    {
+      "name": "shadow_assassin",
+      "type": "chase",
+      "maxHealth": 200,
+      "speed": 150,
+      "damage": 30,
+      "patrolDistance": 100,
+      "detectionRange": 250
+    },
+    {
+      "name": "cosmic_horror",
+      "type": "shoot",
+      "maxHealth": 120,
+      "speed": 80,
+      "damage": 25,
+      "patrolDistance": 100,
+      "detectionRange": 300
+    }
+  ],
+  "factions": {
+    "Ember_Clan": {
+      "reputation": 0,
+      "relationship": "neutral",
+      "rewards": ["ember_blessing"]
+    },
+    "Shadow_Brotherhood": {
+      "reputation": 0,
+      "relationship": "neutral", 
+      "rewards": ["shadow_dash"]
+    },
+    "Cosmic_Order": {
+      "reputation": 0,
+      "relationship": "neutral",
+      "rewards": ["cosmic_insight"]
+    },
+    "Forest_Guardians": {
+      "reputation": 0,
+      "relationship": "neutral",
+      "rewards": ["nature_heal"]
+    }
+  },
+  "story": {
+    "currentChapter": 1,
+    "currentScene": 1,
+    "totalChapters": 5,
+    "scenesPerChapter": 5
+  },
+  "ui": {
+    "healthBar": true,
+    "manaBar": true,
+    "experienceBar": true,
+    "levelDisplay": true,
+    "scoreDisplay": true,
+    "abilitiesBar": true,
+    "dialogueBox": true,
+    "questLog": true,
+    "inventory": true
+  },
+  "controls": {
+    "movement": ["WASD", "Arrow Keys"],
+    "jump": "Spacebar",
+    "attack": "Q",
+    "specialAbility": "E",
+    "inventory": "I",
+    "questLog": "J"
+  },
+  "scenes": [
+    "StartScreen",
+    "Main", 
+    "VictoryScreen",
+    "DefeatScreen"
+  ],
+  "assets": {
+    "sprites": [
+      {
+        "name": "hero",
+        "path": "res://assets/sprites/hero.png",
+        "type": "character"
+      },
+      {
+        "name": "ember_wraith",
+        "path": "res://assets/sprites/ember_wraith.png",
+        "type": "enemy"
+      },
+      {
+        "name": "shadow_assassin",
+        "path": "res://assets/sprites/shadow_assassin.png",
+        "type": "enemy"
+      },
+      {
+        "name": "cosmic_horror",
+        "path": "res://assets/sprites/cosmic_horror.png",
+        "type": "enemy"
+      },
+      {
+        "name": "citadel_bg",
+        "path": "res://assets/backgrounds/citadel.png",
+        "type": "background"
+      },
+      {
+        "name": "forest_bg",
+        "path": "res://assets/backgrounds/forest.png",
+        "type": "background"
+      },
+      {
+        "name": "space_bg",
+        "path": "res://assets/backgrounds/space.png",
+        "type": "background"
+      }
+    ],
+    "sounds": [
+      {
+        "name": "sword_swing",
+        "path": "res://assets/sounds/sword_swing.wav",
+        "type": "sfx"
+      },
+      {
+        "name": "ember_strike",
+        "path": "res://assets/sounds/ember_strike.wav",
+        "type": "sfx"
+      },
+      {
+        "name": "phase_dash",
+        "path": "res://assets/sounds/phase_dash.wav",
+        "type": "sfx"
+      },
+      {
+        "name": "enemy_hit",
+        "path": "res://assets/sounds/enemy_hit.wav",
+        "type": "sfx"
+      },
+      {
+        "name": "faction_blessing",
+        "path": "res://assets/sounds/faction_blessing.wav",
+        "type": "sfx"
+      }
+    ],
+    "music": [
+      {
+        "name": "emberfall_theme",
+        "path": "res://assets/music/emberfall_theme.ogg"
+      },
+      {
+        "name": "combat_music",
+        "path": "res://assets/music/combat_music.ogg"
+      },
+      {
+        "name": "cinematic_music",
+        "path": "res://assets/music/cinematic_music.ogg"
+      }
+    ]
+  },
+  "scripts": [
+    "Player.gd",
+    "Enemy.gd", 
+    "GameManager.gd",
+    "UIManager.gd",
+    "StartScreen.gd",
+    "VictoryScreen.gd",
+    "DefeatScreen.gd",
+    "EnemyProjectile.gd"
+  ]
+}
